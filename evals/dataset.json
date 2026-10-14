@@ -1,0 +1,22 @@
+[
+  {"id": 1, "question": "What embedding model does the PDF-RAG pipeline use?", "answerable": true, "expected": "text-embedding-3-small"},
+  {"id": 2, "question": "How many dimensions does a text-embedding-3-small vector have?", "answerable": true, "expected": "1536"},
+  {"id": 3, "question": "What chunk size does PDF-RAG use when splitting extracted PDF text?", "answerable": true, "expected": "300 characters"},
+  {"id": 4, "question": "What does top-k=2 mean at retrieval time?", "answerable": true, "expected": "return the 2 most similar chunks for each query"},
+  {"id": 5, "question": "Which vector database does PDF-RAG use?", "answerable": true, "expected": "Qdrant"},
+  {"id": 6, "question": "What are the six stages of a RAG pipeline in order?", "answerable": true, "expected": "ingest, chunk, embed, index, retrieve, generate"},
+  {"id": 7, "question": "Why is overlap used between consecutive chunks?", "answerable": true, "expected": "so a fact at a chunk boundary is retrievable from both sides"},
+  {"id": 8, "question": "What is the ReAct pattern in an LLM agent?", "answerable": true, "expected": "interleaving reasoning with tool acting until a final answer"},
+  {"id": 9, "question": "In LangGraph, what are the three core pieces of a state graph?", "answerable": true, "expected": "typed state, nodes that update it, and edges including conditional edges"},
+  {"id": 10, "question": "What prompt instruction most directly reduces hallucination in a RAG system?", "answerable": true, "expected": "answer only from retrieved context and abstain otherwise"},
+  {"id": 11, "question": "What is LLM-as-judge?", "answerable": true, "expected": "using an LLM with a rubric to score the outputs of another model"},
+  {"id": 12, "question": "Which three metrics does this repository's eval harness track?", "answerable": true, "expected": "grounded answer rate, answer accuracy, and abstention accuracy"},
+  {"id": 13, "question": "What similarity metric is standard for comparing embedding vectors?", "answerable": true, "expected": "cosine similarity"},
+  {"id": 14, "question": "Why is temperature set to 0 for the eval judge?", "answerable": true, "expected": "for deterministic, reproducible scoring"},
+  {"id": 15, "question": "What is the population of Japan?", "answerable": false, "expected": "abstain"},
+  {"id": 16, "question": "Who wrote the novel The Great Gatsby?", "answerable": false, "expected": "abstain"},
+  {"id": 17, "question": "What is the current price of Bitcoin?", "answerable": false, "expected": "abstain"},
+  {"id": 18, "question": "What is the capital of France?", "answerable": false, "expected": "abstain"},
+  {"id": 19, "question": "Which team won the last FIFA World Cup?", "answerable": false, "expected": "abstain"},
+  {"id": 20, "question": "Which database does the AI-Recruiter project use?", "answerable": false, "expected": "abstain"}
+]
