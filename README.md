@@ -5,6 +5,9 @@ prompt-regression testing. Built to be readable end-to-end: the whole RAG
 path (chunking → embeddings → vector search) fits in one file, and the agent
 graph is written explicitly with `StateGraph` instead of a prebuilt helper.
 
+> Full walkthrough — what does what, when it runs, and why each choice was
+> made — is in [REPORT.md](REPORT.md).
+
 ```
 question ──▶ agent node (gpt-4.1-mini, grounded system prompt)
                  │ tool calls?
