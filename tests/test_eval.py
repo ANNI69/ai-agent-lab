@@ -40,6 +40,14 @@ def test_aggregate_metrics():
     assert metrics["abstention_accuracy"] == 1.0
 
 
+def test_aggregate_with_only_one_kind_of_question():
+    rows = [{"answerable": True, "grounded": True, "correct": True}]
+    metrics = aggregate(rows)
+    assert metrics["grounded_rate"] == 1.0
+    assert metrics["answer_accuracy"] == 1.0
+    assert metrics["abstention_accuracy"] == 0.0
+
+
 def test_results_file_is_valid_json_when_present():
     from pathlib import Path
 

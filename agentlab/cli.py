@@ -1,7 +1,11 @@
 """Interactive CLI.
 
-    export OPENAI_API_KEY=sk-...
+    export GEMINI_API_KEY=...        # Gemini via its OpenAI-compatible endpoint
+    # or: export OPENAI_API_KEY=sk-...  # OpenAI
     python -m agentlab "What chunk size does the RAG pipeline use?"
+
+    # If your Gemini key is stored in OPENAI_API_KEY instead:
+    LLM_PROVIDER=gemini python -m agentlab "..."
 """
 
 from __future__ import annotations

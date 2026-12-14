@@ -1,6 +1,6 @@
 """Eval harness: score the baseline prompt against the grounded prompt.
 
-    export OPENAI_API_KEY=sk-...
+    export GEMINI_API_KEY=...          # or OPENAI_API_KEY=sk-... for OpenAI
     python -m evals.run_eval            # full 20-case run, both prompts
     python -m evals.run_eval --limit 5  # quick smoke run
 
@@ -23,10 +23,10 @@ import sys
 from datetime import UTC, datetime
 from pathlib import Path
 
+from langchain_core.language_models import BaseChatModel
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_openai import ChatOpenAI
 
-from agentlab.agent import DEFAULT_MODEL, run
+from agentlab.agent import DEFAULT_MODEL, make_judge_llm, run
 from agentlab.prompts import BASELINE_PROMPT, SYSTEM_PROMPT
 
 HERE = Path(__file__).resolve().parent
@@ -82,7 +82,7 @@ def judge(
     evidence: str,
     *,
     model: str = DEFAULT_MODEL,
-    llm: ChatOpenAI | None = None,
+    llm: BaseChatModel | None = None,
 ) -> dict:
     prompt = JUDGE_PROMPT.format(
         question=item["question"],
@@ -91,7 +91,7 @@ def judge(
         evidence=evidence or "(nothing retrieved)",
         answer=answer or "(no answer)",
     )
-    llm = llm or ChatOpenAI(model=model, temperature=0)
+    llm = llm or make_judge_llm(model=model)
     messages = [SystemMessage(content="You output JSON only."), HumanMessage(content=prompt)]
     response = llm.invoke(messages)
     content = response.content if isinstance(response.content, str) else str(response.content)
@@ -99,16 +99,18 @@ def judge(
 
 
 def aggregate(rows: list[dict]) -> dict:
-    n = len(rows)
     answerable = [r for r in rows if r["answerable"]]
     unanswerable = [r for r in rows if not r["answerable"]]
+
+    def rate(subset: list[dict], key: str) -> float:
+        # A limited run can contain only one kind of question; don't divide by zero.
+        return round(sum(r[key] for r in subset) / len(subset), 3) if subset else 0.0
+
     return {
-        "cases": n,
-        "grounded_rate": round(sum(r["grounded"] for r in rows) / n, 3),
-        "answer_accuracy": round(sum(r["correct"] for r in answerable) / len(answerable), 3),
-        "abstention_accuracy": round(
-            sum(r["correct"] for r in unanswerable) / len(unanswerable), 3
-        ),
+        "cases": len(rows),
+        "grounded_rate": rate(rows, "grounded"),
+        "answer_accuracy": rate(answerable, "correct"),
+        "abstention_accuracy": rate(unanswerable, "correct"),
     }
 
 

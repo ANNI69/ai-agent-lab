@@ -13,17 +13,23 @@ from langchain_core.embeddings import Embeddings
 from langchain_core.vectorstores import InMemoryVectorStore
 from langchain_openai import OpenAIEmbeddings
 
+from agentlab.config import default_embedding_model, embedding_kwargs
+
 DOCS_DIR = Path(__file__).resolve().parent.parent / "docs"
 
-EMBEDDING_MODEL = "text-embedding-3-small"
+EMBEDDING_MODEL = default_embedding_model()
 CHUNK_SIZE = 300
 CHUNK_OVERLAP = 50
 TOP_K = 4
 
 
-def make_embeddings() -> Embeddings:
-    """Embedding model used for both indexing and query."""
-    return OpenAIEmbeddings(model=EMBEDDING_MODEL)
+def make_embeddings(model: str = EMBEDDING_MODEL) -> Embeddings:
+    """Embedding model used for both indexing and query.
+
+    Gemini uses ``gemini-embedding-001`` through the OpenAI-compatible
+    endpoint; OpenAI keeps ``text-embedding-3-small`` by default.
+    """
+    return OpenAIEmbeddings(**embedding_kwargs(model))
 
 
 def chunk_text(text: str, *, size: int = CHUNK_SIZE, overlap: int = CHUNK_OVERLAP) -> list[str]:

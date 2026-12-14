@@ -13,15 +13,31 @@ from langchain_openai import ChatOpenAI
 from langgraph.graph import START, MessagesState, StateGraph
 from langgraph.prebuilt import ToolNode, tools_condition
 
+from agentlab.config import chat_kwargs, default_chat_model, provider
+from agentlab.gemini import gemini_http_client
 from agentlab.prompts import SYSTEM_PROMPT
 from agentlab.tools import TOOLS
 
-DEFAULT_MODEL = "gpt-4.1-mini"
+DEFAULT_MODEL = default_chat_model()
 
 
 def make_llm(model: str = DEFAULT_MODEL) -> BaseChatModel:
-    """Chat model factory (kept separate so tests can swap in a fake)."""
-    return ChatOpenAI(model=model, temperature=0)
+    """Agent chat model with tool schemas bound (tests swap in a fake here).
+
+    Both providers go through the OpenAI-compatible client; the endpoint,
+    key and default model come from the environment via ``agentlab.config``.
+    Binding the tools is what lets the model emit ``tool_calls`` in the first
+    place -- without it the graph can only answer from its own weights.
+    """
+    kwargs = chat_kwargs(model)
+    if provider() == "gemini":
+        kwargs["http_client"] = gemini_http_client()
+    return ChatOpenAI(**kwargs, temperature=0).bind_tools(TOOLS)
+
+
+def make_judge_llm(model: str = DEFAULT_MODEL) -> BaseChatModel:
+    """Plain chat model for the eval judge (no tools it could call)."""
+    return ChatOpenAI(**chat_kwargs(model), temperature=0)
 
 
 def build_graph(system_prompt: str = SYSTEM_PROMPT, model: str = DEFAULT_MODEL):
