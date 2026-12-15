@@ -1,9 +1,3 @@
-"""Tools exposed to the LangGraph agent.
-
-Each tool is a plain function with a type signature and docstring, which
-is all LangChain needs to convert it into a schema-bound tool call.
-"""
-
 from __future__ import annotations
 
 import ast
@@ -24,7 +18,6 @@ _UNARY_OPS = {ast.UAdd: operator.pos, ast.USub: operator.neg}
 
 
 def _eval_node(node: ast.AST) -> float:
-    """Evaluate a parsed arithmetic expression; raise on anything else."""
     if isinstance(node, ast.Expression):
         return _eval_node(node.body)
     if isinstance(node, ast.Constant) and isinstance(node.value, (int, float)):
@@ -37,11 +30,6 @@ def _eval_node(node: ast.AST) -> float:
 
 
 def calculate(expression: str) -> str:
-    """Evaluate a basic arithmetic expression, e.g. "12 * (3 + 4)".
-
-    Only numbers and + - * / // % ** are allowed: the expression is parsed
-    as an AST and every node is whitelisted, so no code execution is possible.
-    """
     try:
         result = _eval_node(ast.parse(expression, mode="eval"))
     except (ValueError, SyntaxError, TypeError, ZeroDivisionError) as exc:
@@ -50,10 +38,6 @@ def calculate(expression: str) -> str:
 
 
 def read_document(filename: str) -> str:
-    """Read one document from the knowledge base by filename.
-
-    Path traversal is blocked: the resolved path must stay inside docs/.
-    """
     filename = filename.replace("\\", "/")
     base = DOCS_DIR.resolve()
     target = (base / filename).resolve()
@@ -66,11 +50,6 @@ def read_document(filename: str) -> str:
 
 
 def search_docs(query: str) -> str:
-    """Semantic top-k search over the chunked knowledge base.
-
-    Returns the most similar chunks with their source filenames so the
-    caller can cite where each fact came from.
-    """
     hits = similarity_search(query)
     if not hits:
         return "No relevant chunks found."
