@@ -1,10 +1,3 @@
-"""The LangGraph agent: a two-node state graph (agent <-> tools).
-
-Built explicitly with StateGraph rather than a prebuilt helper so the
-control flow -- agent node, conditional tool dispatch, loop back -- is
-visible and interview-explainable.
-"""
-
 from __future__ import annotations
 
 from langchain_core.language_models import BaseChatModel
@@ -22,13 +15,6 @@ DEFAULT_MODEL = default_chat_model()
 
 
 def make_llm(model: str = DEFAULT_MODEL) -> BaseChatModel:
-    """Agent chat model with tool schemas bound (tests swap in a fake here).
-
-    Both providers go through the OpenAI-compatible client; the endpoint,
-    key and default model come from the environment via ``agentlab.config``.
-    Binding the tools is what lets the model emit ``tool_calls`` in the first
-    place -- without it the graph can only answer from its own weights.
-    """
     kwargs = chat_kwargs(model)
     if provider() == "gemini":
         kwargs["http_client"] = gemini_http_client()
@@ -36,12 +22,10 @@ def make_llm(model: str = DEFAULT_MODEL) -> BaseChatModel:
 
 
 def make_judge_llm(model: str = DEFAULT_MODEL) -> BaseChatModel:
-    """Plain chat model for the eval judge (no tools it could call)."""
     return ChatOpenAI(**chat_kwargs(model), temperature=0)
 
 
 def build_graph(system_prompt: str = SYSTEM_PROMPT, model: str = DEFAULT_MODEL):
-    """Compile the agent -> tools loop."""
     llm = make_llm(model)
 
     def agent_node(state: MessagesState):
