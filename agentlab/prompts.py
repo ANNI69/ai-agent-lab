@@ -1,11 +1,3 @@
-"""Prompt templates for the agent.
-
-SYSTEM_PROMPT is the "iterated" prompt: grounded-only answering with an
-explicit abstention instruction. BASELINE_PROMPT is the naive prompt used
-as the control in evals/run_eval.py, so the effect of prompt iteration on
-hallucination rate is measured rather than asserted.
-"""
-
 BASELINE_PROMPT = (
     "You are a helpful assistant. Answer the user's question helpfully and completely."
 )
